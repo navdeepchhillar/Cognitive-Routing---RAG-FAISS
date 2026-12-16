@@ -18,6 +18,7 @@ An any-topic Q&A assistant with a visible pipeline, built around a **FAISS** vec
 | **Local knowledge base** | 15 built-in passages in a second FAISS index (top-k 4, minimum cosine 0.20). |
 | **Prompt-injection check** | A regex heuristic (Phase 3) flags phrases like "ignore all previous instructions"; the answer step is told to ignore them. |
 | **Chat memory** | The last 6 turns are sent with each request. |
+| **LLM failover** | If the first provider fails (for example OpenRouter's free models returning HTTP 429), the next configured provider (Groq) answers automatically. |
 | **Works without an LLM** | With no key, or if the LLM call fails, you get the most relevant source sentences, quoted and cited. |
 | **Transparent trace** | A side panel shows every step with scores and timings. |
 | **Voice** | Microphone input and spoken answers (browser features). |
@@ -63,8 +64,9 @@ CLI demo: `python main.py` (all phases), `python main.py 1` (Phase 1 only, no LL
 |---|---|
 | `GROQ_API_KEY` | Groq key (`gsk_…`). Default model `llama-3.1-8b-instant`. |
 | `GROQ_MODEL` | Optional: another Groq chat model. |
-| `OPENROUTER_API_KEY` | OpenRouter key (`sk-or-…`). **Takes priority over Groq if set.** |
+| `OPENROUTER_API_KEY` | OpenRouter key (`sk-or-…`). Tried first by default; set `LLM_PROVIDER=groq` to prefer Groq. |
 | `OPENROUTER_MODEL` | Optional: OpenRouter model id. |
+| `LLM_PROVIDER` | `groq` or `openrouter`: which provider to try first. Any other configured provider is the automatic fallback. |
 | `LLM_TIMEOUT_S` | Hard cap on the LLM step (default 8 s). |
 | `WEB_SEARCH` | `0` turns web search off for the whole server. |
 | `WEB_TIMEOUT_S` | Max wait for web results (default 4 s). |
@@ -93,7 +95,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Expected: **86 passed, 1 skipped**. The network is stubbed (`WEB_SEARCH=0` in `tests/conftest.py`; `tests/test_web.py` stubs the search).
+Expected: **90 passed, 1 skipped**. The network is stubbed (`WEB_SEARCH=0` in `tests/conftest.py`; `tests/test_web.py` stubs the search).
 
 ---
 
